@@ -6,7 +6,6 @@ import {
   useState,
   useSyncExternalStore,
   type CSSProperties,
-  type FormEvent,
 } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -18,7 +17,6 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
-import { Input } from "@/components/ui/input";
 import {
   Sidebar,
   SidebarContent,
@@ -33,6 +31,7 @@ import {
   SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { UserInput } from "@/components/user-input";
 
 type Conversation = { id: string; title: string };
 
@@ -121,11 +120,7 @@ function WorkspaceContent() {
     requestAnimationFrame(() => topicInput.current?.focus());
   }
 
-  function createConversation(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const title = topicInput.current?.value.trim();
-    if (!title) return;
-
+  function createConversation(title: string) {
     const conversation = { id: crypto.randomUUID(), title };
     saveHistory([conversation, ...parseHistory(readHistory())]);
     openConversation(conversation.id);
@@ -237,25 +232,10 @@ function WorkspaceContent() {
                 <h1 className="mb-5 text-2xl font-semibold tracking-tight sm:text-3xl">
                   开始一项研究
                 </h1>
-                <form
+                <UserInput
+                  inputRef={topicInput}
                   onSubmit={createConversation}
-                  className="flex flex-wrap items-center gap-2 rounded-xl border bg-background p-2 shadow-xs sm:flex-nowrap"
-                >
-                  <Input
-                    ref={topicInput}
-                    aria-label="研究主题"
-                    placeholder="输入研究主题"
-                    maxLength={120}
-                    required
-                    className="h-10 min-w-0 flex-1 border-transparent bg-transparent shadow-none dark:bg-transparent"
-                  />
-                  <Button
-                    type="submit"
-                    className="h-10 bg-emerald-900 px-3.5 text-white hover:bg-emerald-800 dark:bg-emerald-300 dark:text-emerald-950 dark:hover:bg-emerald-200"
-                  >
-                    创建会话
-                  </Button>
-                </form>
+                />
               </>
             )}
           </section>
