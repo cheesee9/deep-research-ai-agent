@@ -1,3 +1,10 @@
+## 项目规范
+
+- 对于 shacn 组件，请使用 `@/components/shacn` 下的组件，除了必要的布局控制，减少自己对样式的定义，尽可能地使用原版shacn组件。
+- 
+
+
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
