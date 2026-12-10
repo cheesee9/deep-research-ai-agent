@@ -18,26 +18,34 @@ import {
     researchQuestionsSchema,
     researchTopicSchema,
 } from "@/lib/research/schemas";
+import { useDeepResearchStore } from "@/store/deep-research";
 
 export function TopicForm() {
     const router = useRouter();
     const inputRef = useTopicInputRef();
+    const topic = useDeepResearchStore((state) =>
+        state.sessionId === null ? state.topic : "",
+    );
+    const setTopic = useDeepResearchStore((state) => state.setTopic);
+    const setSession = useDeepResearchStore((state) => state.setSession);
+    const resetDraft = useDeepResearchStore((state) => state.resetDraft);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isNavigating, startTransition] = useTransition();
     const [error, setError] = useState<string | null>(null);
     const pendingRequest = useRef<AbortController | null>(null);
     const isBusy = isSubmitting || isNavigating;
 
-    useEffect(() => () => pendingRequest.current?.abort(), []);
+    useEffect(() => {
+        resetDraft();
+        return () => pendingRequest.current?.abort();
+    }, [resetDraft]);
 
     async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
         if (pendingRequest.current || isNavigating) return;
 
-        const topic = researchTopicSchema.safeParse(
-            new FormData(event.currentTarget).get("topic"),
-        );
-        if (!topic.success) {
+        const parsedTopic = researchTopicSchema.safeParse(topic);
+        if (!parsedTopic.success) {
             setError(
                 `请输入 1 到 ${maxResearchTopicLength} 个字符的研究主题。`,
             );
@@ -53,7 +61,7 @@ export function TopicForm() {
             const response = await fetch("/api/generate-questions", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ topic: topic.data }),
+                body: JSON.stringify({ topic: parsedTopic.data }),
                 signal: controller.signal,
             });
             if (!response.ok) throw new Error("生成澄清问题失败");
@@ -63,7 +71,11 @@ export function TopicForm() {
             );
             if (controller.signal.aborted) return;
 
-            const session = createLocalResearchSession(topic.data, questions);
+            const session = createLocalResearchSession(
+                parsedTopic.data,
+                questions,
+            );
+            setSession(session.id, session.title, session.questions);
             startTransition(() => router.push(`/research/${session.id}`));
         } catch {
             if (!controller.signal.aborted)
@@ -84,6 +96,8 @@ export function TopicForm() {
                 <Input
                     ref={inputRef}
                     name="topic"
+                    value={topic}
+                    onChange={(event) => setTopic(event.target.value)}
                     aria-label="研究主题"
                     placeholder="输入研究主题"
                     maxLength={maxResearchTopicLength}

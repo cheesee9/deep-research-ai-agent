@@ -10,6 +10,7 @@ import {
     useCallback,
     useContext,
     useRef,
+    useState,
 } from "react";
 
 import { SessionSidebar } from "@/components/research/session-sidebar";
@@ -19,6 +20,10 @@ import {
     SidebarTrigger,
     useSidebar,
 } from "@/components/shacn/sidebar";
+import {
+    createDeepResearchStore,
+    DeepResearchStoreContext,
+} from "@/store/deep-research";
 
 const TopicInputContext = createContext<RefCallback<HTMLInputElement> | null>(
     null,
@@ -81,12 +86,16 @@ function WorkspaceContent({ children }: { children: ReactNode }) {
 }
 
 export function Workspace({ children }: { children: ReactNode }) {
+    const [store] = useState(createDeepResearchStore);
+
     return (
         <SidebarProvider
             style={{ "--sidebar-width": "18rem" } as CSSProperties}
             className="bg-[#f9faf7] [--sidebar:#f1f5f1] [--sidebar-border:#dde6de] dark:bg-[#111714] dark:[--sidebar:#17221f] dark:[--sidebar-border:#273a33]"
         >
-            <WorkspaceContent>{children}</WorkspaceContent>
+            <DeepResearchStoreContext value={store}>
+                <WorkspaceContent>{children}</WorkspaceContent>
+            </DeepResearchStoreContext>
         </SidebarProvider>
     );
 }

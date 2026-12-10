@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 
 type ResearchSession = { id: string; title: string; questions?: string[] };
 
@@ -56,7 +56,10 @@ export function useResearchHistory() {
         readHistory,
         () => null,
     );
-    return snapshot === null ? null : parseHistory(snapshot);
+    return useMemo(
+        () => (snapshot === null ? null : parseHistory(snapshot)),
+        [snapshot],
+    );
 }
 
 export function createLocalResearchSession(title: string, questions: string[]) {
