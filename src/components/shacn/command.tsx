@@ -10,11 +10,11 @@ import {
     DialogDescription,
     DialogHeader,
     DialogTitle,
-} from "@/components/ui/dialog"
+} from "@/components/shacn/dialog"
 import {
     InputGroup,
     InputGroupAddon,
-} from "@/components/ui/input-group"
+} from "@/components/shacn/input-group"
 import { SearchIcon, CheckIcon } from "lucide-react"
 
 function Command({
