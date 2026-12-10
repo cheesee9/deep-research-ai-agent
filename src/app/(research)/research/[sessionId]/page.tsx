@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Suspense, use, useEffect } from "react";
 
+import { ClarificationForm } from "@/components/research/clarification-form";
 import { useResearchHistory } from "@/lib/research/history.client";
 import { researchQuestionsSchema } from "@/lib/research/schemas";
 import { useDeepResearchStore } from "@/store/deep-research";
@@ -53,14 +54,11 @@ function SessionContent({ params }: SessionPageProps) {
                 {topic}
             </h1>
             {questions.length > 0 && (
-                <section className="mt-6 rounded-xl border bg-background px-5 py-4">
-                    <h2 className="text-base font-semibold">澄清问题</h2>
-                    <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed wrap-anywhere">
-                        {questions.map((question, index) => (
-                            <li key={`${index}-${question}`}>{question}</li>
-                        ))}
-                    </ol>
-                </section>
+                <ClarificationForm
+                    key={sessionId}
+                    topic={topic}
+                    questions={questions}
+                />
             )}
         </>
     );
