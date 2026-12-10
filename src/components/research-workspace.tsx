@@ -32,8 +32,9 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { UserInput } from "@/components/user-input";
+import { researchQuestionsSchema } from "@/lib/research-questions";
 
-type Conversation = { id: string; title: string };
+type Conversation = { id: string; title: string; questions?: string[] };
 
 const historyKey = "deepresearch:conversations";
 const emptyHistory = "[]";
@@ -107,6 +108,8 @@ function WorkspaceContent() {
   const activeConversation = history.find(
     (conversation) => conversation.id === activeId,
   );
+  const activeQuestions =
+    researchQuestionsSchema.safeParse(activeConversation).data?.questions;
 
   function openConversation(id: string) {
     setActiveId(id);
@@ -120,8 +123,8 @@ function WorkspaceContent() {
     requestAnimationFrame(() => topicInput.current?.focus());
   }
 
-  function createConversation(title: string) {
-    const conversation = { id: crypto.randomUUID(), title };
+  function createConversation(title: string, questions: string[]) {
+    const conversation = { id: crypto.randomUUID(), title, questions };
     saveHistory([conversation, ...parseHistory(readHistory())]);
     openConversation(conversation.id);
   }
@@ -224,9 +227,21 @@ function WorkspaceContent() {
         <div className="flex flex-1 items-start justify-center px-6 pb-16 pt-[min(19vh,11rem)] sm:px-10">
           <section className="w-full max-w-lg">
             {activeConversation ? (
-              <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere sm:text-3xl">
-                {activeConversation.title}
-              </h1>
+              <>
+                <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere sm:text-3xl">
+                  {activeConversation.title}
+                </h1>
+                {activeQuestions && (
+                  <section className="mt-6 rounded-xl border bg-background px-5 py-4">
+                    <h2 className="text-base font-semibold">澄清问题</h2>
+                    <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed wrap-anywhere">
+                      {activeQuestions.map((question, index) => (
+                        <li key={`${index}-${question}`}>{question}</li>
+                      ))}
+                    </ol>
+                  </section>
+                )}
+              </>
             ) : (
               <>
                 <h1 className="mb-5 text-2xl font-semibold tracking-tight sm:text-3xl">
