@@ -1,8 +1,19 @@
 "use client";
 
+import {
+    ArrowUpIcon,
+    CheckIcon,
+    GlobeIcon,
+    ImageIcon,
+    LoaderCircleIcon,
+    PaperclipIcon,
+    PlusIcon,
+    TelescopeIcon,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import {
     type SubmitEvent,
+    useCallback,
     useEffect,
     useRef,
     useState,
@@ -11,7 +22,17 @@ import {
 
 import { useTopicInputRef } from "@/components/research/workspace";
 import { Button } from "@/components/shacn/button";
-import { Input } from "@/components/shacn/input";
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from "@/components/shacn/dropdown-menu";
+import {
+    InputGroup,
+    InputGroupAddon,
+    InputGroupTextarea,
+} from "@/components/shacn/input-group";
 import { createLocalResearchSession } from "@/lib/research/history.client";
 import {
     maxResearchTopicLength,
@@ -22,7 +43,15 @@ import { useDeepResearchStore } from "@/store/deep-research";
 
 export function TopicForm() {
     const router = useRouter();
-    const inputRef = useTopicInputRef();
+    const assignTopicInput = useTopicInputRef();
+    const topicInput = useRef<HTMLTextAreaElement>(null);
+    const inputRef = useCallback(
+        (input: HTMLTextAreaElement | null) => {
+            topicInput.current = input;
+            assignTopicInput?.(input);
+        },
+        [assignTopicInput],
+    );
     const topic = useDeepResearchStore((state) =>
         state.sessionId === null ? state.topic : "",
     );
@@ -87,37 +116,114 @@ export function TopicForm() {
     }
 
     return (
-        <>
-            <form
-                onSubmit={handleSubmit}
-                aria-busy={isBusy}
-                className="flex flex-wrap items-center gap-2 rounded-xl border bg-background p-2 shadow-xs sm:flex-nowrap"
-            >
-                <Input
+        <form onSubmit={handleSubmit} aria-busy={isBusy}>
+            <InputGroup className="rounded-2xl bg-background shadow-sm">
+                <InputGroupTextarea
                     ref={inputRef}
                     name="topic"
                     value={topic}
                     onChange={(event) => setTopic(event.target.value)}
+                    onKeyDown={(event) => {
+                        if (
+                            event.key !== "Enter" ||
+                            event.shiftKey ||
+                            event.nativeEvent.isComposing ||
+                            event.keyCode === 229
+                        ) {
+                            return;
+                        }
+
+                        event.preventDefault();
+                        event.currentTarget.form?.requestSubmit();
+                    }}
                     aria-label="研究主题"
-                    placeholder="输入研究主题"
+                    placeholder="输入你想深入研究的主题…"
                     maxLength={maxResearchTopicLength}
                     required
                     disabled={isBusy}
-                    className="h-10 min-w-0 flex-1 border-transparent bg-transparent shadow-none dark:bg-transparent"
+                    className="max-h-48 min-h-20 px-4 pt-4 md:text-base"
                 />
-                <Button
-                    type="submit"
-                    disabled={isBusy}
-                    className="h-10 bg-emerald-900 px-3.5 text-white hover:bg-emerald-800 dark:bg-emerald-300 dark:text-emerald-950 dark:hover:bg-emerald-200"
+                <InputGroupAddon
+                    align="block-end"
+                    className="justify-between px-3 pb-3"
                 >
-                    {isBusy ? "生成问题中…" : "创建会话"}
-                </Button>
-            </form>
+                    <div className="flex min-w-0 items-center gap-2">
+                        <DropdownMenu>
+                            <DropdownMenuTrigger
+                                aria-label="研究工具"
+                                render={
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="icon-lg"
+                                        className="rounded-full"
+                                        disabled={isBusy}
+                                    />
+                                }
+                            >
+                                <PlusIcon />
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent
+                                side="top"
+                                sideOffset={8}
+                                className="min-w-48"
+                                finalFocus={topicInput}
+                            >
+                                <DropdownMenuItem disabled>
+                                    <PaperclipIcon />
+                                    添加照片和文件
+                                </DropdownMenuItem>
+                                <DropdownMenuItem disabled>
+                                    <ImageIcon />
+                                    生成图片
+                                </DropdownMenuItem>
+                                <DropdownMenuItem>
+                                    <TelescopeIcon />
+                                    Deep Research
+                                    <CheckIcon className="ml-auto" />
+                                </DropdownMenuItem>
+                                <DropdownMenuItem disabled>
+                                    <GlobeIcon />
+                                    网页搜索
+                                </DropdownMenuItem>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                        <span className="inline-flex min-w-0 items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1.5 text-xs font-medium text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200">
+                            <TelescopeIcon
+                                className="size-3.5 shrink-0"
+                                aria-hidden="true"
+                            />
+                            <span className="truncate">Deep Research</span>
+                        </span>
+                    </div>
+                    <Button
+                        type="submit"
+                        size="icon-lg"
+                        disabled={isBusy}
+                        aria-label="发送研究主题"
+                        className="rounded-full bg-emerald-900 text-white hover:bg-emerald-800 dark:bg-emerald-300 dark:text-emerald-950 dark:hover:bg-emerald-200"
+                    >
+                        {isBusy ? (
+                            <LoaderCircleIcon className="animate-spin" />
+                        ) : (
+                            <ArrowUpIcon />
+                        )}
+                    </Button>
+                </InputGroupAddon>
+            </InputGroup>
+            {isBusy && (
+                <p
+                    role="status"
+                    className="mt-3 px-1 text-sm text-muted-foreground"
+                >
+                    正在生成澄清问题…
+                </p>
+            )}
             {error && (
-                <p role="alert" className="mt-3 text-sm text-destructive">
+                <p role="alert" className="mt-3 px-1 text-sm text-destructive">
                     {error}
                 </p>
             )}
-        </>
+        </form>
     );
 }

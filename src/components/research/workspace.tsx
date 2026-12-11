@@ -25,9 +25,8 @@ import {
     DeepResearchStoreContext,
 } from "@/store/deep-research";
 
-const TopicInputContext = createContext<RefCallback<HTMLInputElement> | null>(
-    null,
-);
+const TopicInputContext =
+    createContext<RefCallback<HTMLTextAreaElement> | null>(null);
 
 export function useTopicInputRef() {
     return useContext(TopicInputContext);
@@ -36,16 +35,19 @@ export function useTopicInputRef() {
 function WorkspaceContent({ children }: { children: ReactNode }) {
     const { isMobile, open, setOpenMobile } = useSidebar();
     const router = useRouter();
-    const topicInput = useRef<HTMLInputElement | null>(null);
+    const topicInput = useRef<HTMLTextAreaElement | null>(null);
     const focusTopicOnMount = useRef(false);
 
-    const assignTopicInput = useCallback((input: HTMLInputElement | null) => {
-        topicInput.current = input;
-        if (input && focusTopicOnMount.current) {
-            focusTopicOnMount.current = false;
-            requestAnimationFrame(() => input.focus());
-        }
-    }, []);
+    const assignTopicInput = useCallback(
+        (input: HTMLTextAreaElement | null) => {
+            topicInput.current = input;
+            if (input && focusTopicOnMount.current) {
+                focusTopicOnMount.current = false;
+                requestAnimationFrame(() => input.focus());
+            }
+        },
+        [],
+    );
 
     function startResearch() {
         setOpenMobile(false);
@@ -62,8 +64,8 @@ function WorkspaceContent({ children }: { children: ReactNode }) {
             <Suspense fallback={null}>
                 <SessionSidebar onNewSession={startResearch} />
             </Suspense>
-            <SidebarInset className="min-w-0 bg-transparent">
-                <div className="flex h-16 items-center px-4">
+            <SidebarInset className="h-dvh min-w-0 overflow-hidden">
+                <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border/60 px-4 sm:px-6">
                     {(isMobile || !open) && (
                         <SidebarTrigger
                             aria-label="展开侧边栏"
@@ -72,14 +74,13 @@ function WorkspaceContent({ children }: { children: ReactNode }) {
                             className="border-border bg-background"
                         />
                     )}
-                </div>
-                <div className="flex flex-1 items-start justify-center px-6 pb-16 pt-[min(19vh,11rem)] sm:px-10">
-                    <section className="w-full max-w-lg">
-                        <TopicInputContext value={assignTopicInput}>
-                            {children}
-                        </TopicInputContext>
-                    </section>
-                </div>
+                    <span className="text-sm font-medium text-muted-foreground">
+                        研究工作区
+                    </span>
+                </header>
+                <TopicInputContext value={assignTopicInput}>
+                    {children}
+                </TopicInputContext>
             </SidebarInset>
         </>
     );

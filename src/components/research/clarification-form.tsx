@@ -4,6 +4,7 @@ import { type SubmitEvent, useId, useRef, useState } from "react";
 
 import { Button } from "@/components/shacn/button";
 import { Label } from "@/components/shacn/label";
+import { Progress } from "@/components/shacn/progress";
 import { Textarea } from "@/components/shacn/textarea";
 import {
     researchClarificationAnswerSchema,
@@ -82,7 +83,7 @@ export function ClarificationForm({
             aria-labelledby={`${formId}-title`}
             noValidate
             onSubmit={handleSubmit}
-            className="mt-6 space-y-4 rounded-xl border bg-background px-5 py-4"
+            className="space-y-4 rounded-xl border bg-background px-4 py-4 sm:px-5"
         >
             <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h2 id={`${formId}-title`} className="text-base font-semibold">
@@ -92,6 +93,11 @@ export function ClarificationForm({
                     第 {step + 1} 步，共 {questions.length} 步
                 </p>
             </div>
+            <Progress
+                aria-label="澄清问题进度"
+                value={step + 1}
+                max={questions.length}
+            />
             <div className="space-y-2">
                 <Label
                     htmlFor={answerId}
